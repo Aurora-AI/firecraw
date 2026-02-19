@@ -101,8 +101,11 @@ GESTORES_PATTERNS = [
 ]
 
 # ===== CONFIGURAÇÕES DE SCRAPING =====
-FIRECRAWL_API_BASE = "http://localhost:3000/api"  # Pode ser https://api.firecrawl.dev se usando cloud
-FIRECRAWL_API_KEY = None  # None para localhost, ou set via env var FIRECRAWL_API_KEY
+# Usar Firecrawl Cloud API por padrão
+# Para usar localhost: export FIRECRAWL_API_BASE=http://localhost:3000/api
+import os
+FIRECRAWL_API_BASE = os.getenv("FIRECRAWL_API_BASE", "https://api.firecrawl.dev")
+FIRECRAWL_API_KEY = None  # Definido via env var FIRECRAWL_API_KEY ou --api-key CLI
 
 MAX_PAGES_PER_DOMAIN = 50  # Limitar URLs a mapear por domínio
 MAX_URLS_TO_SCRAPE = 20     # Limitar URLs a fazer scrape por site

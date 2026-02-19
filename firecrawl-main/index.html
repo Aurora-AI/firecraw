@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RJ Prospector — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0f;
+    --paper: #f4f1ec;
+    --paper-alt: #ede9e0;
+    --gold: #c8a44a;
+    --gold-light: #e8c97a;
+    --emerald: #1a6b4a;
+    --emerald-light: #2d9b6e;
+    --crimson: #8b1a2f;
+    --slate: #3d4a5c;
+    --slate-light: #6b7a8d;
+    --border: rgba(10,10,15,0.12);
+    --radius: 2px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--gold);
+  }
+
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .logo-mark {
+    width: 36px;
+    height: 36px;
+    background: var(--gold);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    flex-shrink: 0;
+    animation: pulse-diamond 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-diamond {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; transform: scale(0.95); }
+  }
+
+  .header-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .header-sub {
+    font-size: 11px;
+    color: var(--slate-light);
+    letter-spacing: 0.05em;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .header-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border: 1.5px solid;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-radius: var(--radius);
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--ink);
+  }
+  .btn-primary:hover { background: var(--gold-light); }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: var(--slate);
+    color: var(--paper);
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  /* ── UPLOAD ZONE ── */
+  #upload-zone {
+    border: 2px dashed var(--border);
+    background: var(--paper-alt);
+    padding: 60px 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 32px;
+  }
+
+  #upload-zone:hover, #upload-zone.drag-over {
+    border-color: var(--gold);
+    background: rgba(200, 164, 74, 0.06);
+  }
+
+  .upload-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .upload-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .upload-sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--slate-light);
+  }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: var(--border);
+    margin-bottom: 32px;
+    border: 1px solid var(--border);
+  }
+
+  .stat-card {
+    background: var(--paper);
+    padding: 20px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--gold);
+  }
+
+  .stat-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--slate-light);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .stat-card.emerald::before { background: var(--emerald); }
+  .stat-card.crimson::before { background: var(--crimson); }
+
+  /* ── CONTROLS ── */
+  .controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    align-items: flex-end;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    min-width: 160px;
+  }
+
+  .filter-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--slate-light);
+  }
+
+  select, input[type="text"] {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    background: white;
+    color: var(--ink);
+    appearance: none;
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+
+  select:focus, input:focus {
+    border-color: var(--gold);
+  }
+
+  /* ── RESULTS TABLE ── */
+  .table-wrapper {
+    border: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead {
+    background: var(--ink);
+    color: var(--paper);
+    position: sticky;
+    top: 64px;
+    z-index: 10;
+  }
+
+  th {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    color: var(--gold);
+  }
+
+  th:hover { color: var(--gold-light); }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  tbody tr:hover { background: rgba(200, 164, 74, 0.04); }
+
+  td {
+    padding: 12px 16px;
+    vertical-align: top;
+    max-width: 220px;
+  }
+
+  td.title-cell {
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  td.url-cell {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--slate-light);
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  td.url-cell a { color: inherit; text-decoration: none; }
+  td.url-cell a:hover { color: var(--gold); text-decoration: underline; }
+
+  .sector-badge {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border: 1px solid;
+    border-radius: 1px;
+    white-space: nowrap;
+  }
+
+  .email-list { display: flex; flex-direction: column; gap: 3px; }
+
+  .email-item {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .quality-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .q-alto { background: var(--emerald); }
+  .q-medio { background: var(--gold); }
+  .q-baixo { background: var(--crimson); }
+
+  .phone-list {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--slate);
+  }
+
+  /* ── SECTOR CHART ── */
+  .sector-chart {
+    margin-bottom: 32px;
+    border: 1px solid var(--border);
+    background: var(--paper-alt);
+    padding: 24px;
+  }
+
+  .chart-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    font-family: 'Space Mono', monospace;
+    color: var(--slate);
+  }
+
+  .chart-rows { display: flex; flex-direction: column; gap: 10px; }
+
+  .chart-row {
+    display: grid;
+    grid-template-columns: 200px 1fr 40px;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .chart-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--slate);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chart-bar-track {
+    height: 20px;
+    background: rgba(10,10,15,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .chart-bar-fill {
+    height: 100%;
+    background: var(--gold);
+    transition: width 0.6s ease;
+    position: relative;
+  }
+
+  .chart-count {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--slate);
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 80px 40px;
+    color: var(--slate-light);
+  }
+
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state p { font-family: 'Space Mono', monospace; font-size: 13px; }
+
+  /* ── PAGINATION ── */
+  .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 24px;
+    align-items: center;
+  }
+
+  .page-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 6px 12px;
+    border: 1.5px solid var(--border);
+    background: white;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: all 0.15s;
+  }
+
+  .page-btn:hover { border-color: var(--gold); }
+  .page-btn.active { background: var(--gold); border-color: var(--gold); color: var(--ink); font-weight: 700; }
+  .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .page-info {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--slate-light);
+  }
+
+  /* ── SECTOR COLORS ── */
+  .s-saude { color: #1a6b4a; border-color: #1a6b4a; background: rgba(26,107,74,0.06); }
+  .s-educacao { color: #1a4b8b; border-color: #1a4b8b; background: rgba(26,75,139,0.06); }
+  .s-seguranca { color: #8b1a2f; border-color: #8b1a2f; background: rgba(139,26,47,0.06); }
+  .s-infra { color: #5a3a1a; border-color: #5a3a1a; background: rgba(90,58,26,0.06); }
+  .s-social { color: #4a1a8b; border-color: #4a1a8b; background: rgba(74,26,139,0.06); }
+  .s-ambiente { color: #1a6b2a; border-color: #1a6b2a; background: rgba(26,107,42,0.06); }
+  .s-financas { color: #8b6a1a; border-color: #8b6a1a; background: rgba(139,106,26,0.06); }
+  .s-cultura { color: #8b1a6b; border-color: #8b1a6b; background: rgba(139,26,107,0.06); }
+  .s-transporte { color: #1a5a8b; border-color: #1a5a8b; background: rgba(26,90,139,0.06); }
+  .s-tech { color: #2a1a8b; border-color: #2a1a8b; background: rgba(42,26,139,0.06); }
+  .s-juridico { color: #3a3a1a; border-color: #3a3a1a; background: rgba(58,58,26,0.06); }
+  .s-admin { color: #4a4a4a; border-color: #4a4a4a; background: rgba(74,74,74,0.06); }
+  .s-energia { color: #8b4a1a; border-color: #8b4a1a; background: rgba(139,74,26,0.06); }
+  .s-agro { color: #2a6b1a; border-color: #2a6b1a; background: rgba(42,107,26,0.06); }
+  .s-default { color: var(--slate); border-color: var(--slate); background: rgba(61,74,92,0.06); }
+
+  .hidden { display: none !important; }
+
+  /* ── DEMO MODE BANNER ── */
+  .demo-banner {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    color: var(--ink);
+    padding: 12px 32px;
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-banner hidden" id="demo-banner">
+  ⚠ MODO DEMO — Carregue um arquivo JSON do Prospector para ver seus resultados reais
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-mark"></div>
+    <div>
+      <div class="header-title">RJ Prospector</div>
+      <div class="header-sub">Órgãos Públicos & Empresas Estatais — Estado do Rio de Janeiro</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" onclick="exportFilteredCSV()">⬇ CSV</button>
+      <button class="btn btn-ghost" onclick="exportFilteredTXT()">⬇ TXT</button>
+      <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">📂 Carregar JSON</button>
+      <input type="file" id="file-input" accept=".json" class="hidden" onchange="loadFile(event)">
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Upload Zone -->
+  <div id="upload-zone" onclick="document.getElementById('file-input').click()"
+       ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+    <span class="upload-icon">📊</span>
+    <div class="upload-title">Arraste o JSON gerado pelo Prospector</div>
+    <div class="upload-sub">ou clique para selecionar o arquivo final_XXXXXXXX.json</div>
+  </div>
+
+  <!-- Dashboard (hidden until data loaded) -->
+  <div id="dashboard" class="hidden">
+
+    <!-- Stats Bar -->
+    <div class="stats-bar" id="stats-bar">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-entities">0</div>
+        <div class="stat-label">Entidades</div>
+      </div>
+      <div class="stat-card emerald">
+        <div class="stat-value" id="stat-emails-high">0</div>
+        <div class="stat-label">E-mails Alta Qualidade</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-emails-total">0</div>
+        <div class="stat-label">E-mails Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-phones">0</div>
+        <div class="stat-label">Telefones</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-sectors">0</div>
+        <div class="stat-label">Setores</div>
+      </div>
+    </div>
+
+    <!-- Sector Chart -->
+    <div class="sector-chart">
+      <div class="chart-title">▮ Distribuição por Setor</div>
+      <div class="chart-rows" id="sector-chart"></div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <div class="filter-group" style="flex:2; min-width:240px;">
+        <span class="filter-label">Buscar</span>
+        <input type="text" id="search-input" placeholder="Buscar por nome, e-mail, URL..." oninput="applyFilters()">
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Setor</span>
+        <select id="filter-sector" onchange="applyFilters()">
+          <option value="">Todos os setores</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Qualidade e-mail</span>
+        <select id="filter-quality" onchange="applyFilters()">
+          <option value="">Qualquer qualidade</option>
+          <option value="alto">★ Alta</option>
+          <option value="medio">◆ Média</option>
+          <option value="com-email">Com qualquer e-mail</option>
+          <option value="sem-email">Sem e-mail</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Ordenar por</span>
+        <select id="sort-by" onchange="applyFilters()">
+          <option value="title">Nome</option>
+          <option value="sector">Setor</option>
+          <option value="emails_count">Nº e-mails</option>
+          <option value="quality">Qualidade</option>
+        </select>
+      </div>
+      <div style="align-self:flex-end">
+        <button class="btn btn-ghost" style="color:var(--ink); border-color:var(--border);" onclick="resetFilters()">✕ Limpar</button>
+      </div>
+    </div>
+
+    <!-- Results count -->
+    <div style="font-family:'Space Mono',monospace; font-size:11px; color:var(--slate-light); margin-bottom:12px;" id="results-count"></div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortBy('title')">Entidade ↕</th>
+            <th onclick="sortBy('sector')">Setor ↕</th>
+            <th>URL</th>
+            <th onclick="sortBy('emails_count')">E-mails ↕</th>
+            <th>Telefones</th>
+            <th>Contatos</th>
+          </tr>
+        </thead>
+        <tbody id="results-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state hidden" id="empty-state">
+      <div class="icon">🔍</div>
+      <p>Nenhum resultado para os filtros aplicados.</p>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination"></div>
+
+  </div>
+</main>
+
+<script>
+let allData = [];
+let filteredData = [];
+let currentPage = 1;
+const PAGE_SIZE = 25;
+let sortField = 'title';
+let sortAsc = true;
+
+// ── SECTOR COLOR MAP ──────────────────────────────────────────────────────────
+const SECTOR_CLASSES = {
+  'Saúde': 's-saude',
+  'Educação': 's-educacao',
+  'Segurança Pública': 's-seguranca',
+  'Infraestrutura & Obras': 's-infra',
+  'Assistência Social': 's-social',
+  'Meio Ambiente': 's-ambiente',
+  'Finanças & Economia': 's-financas',
+  'Cultura & Turismo': 's-cultura',
+  'Transporte': 's-transporte',
+  'Tecnologia & Inovação': 's-tech',
+  'Jurídico & Legislativo': 's-juridico',
+  'Administração Pública Geral': 's-admin',
+  'Energia & Mineração': 's-energia',
+  'Agropecuária': 's-agro',
+};
+
+function getSectorClass(sector) {
+  return SECTOR_CLASSES[sector] || 's-default';
+}
+
+// ── FILE LOADING ──────────────────────────────────────────────────────────────
+function loadFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      loadData(Array.isArray(data) ? data : [data]);
+    } catch(err) {
+      alert('Erro ao ler o JSON: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function handleDrop(event) {
+  event.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag-over');
+  const file = event.dataTransfer.files[0];
+  if (file && file.name.endsWith('.json')) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        loadData(Array.isArray(data) ? data : [data]);
+      } catch(err) { alert('JSON inválido'); }
+    };
+    reader.readAsText(file);
+  }
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.add('drag-over');
+}
+function handleDragLeave(e) {
+  document.getElementById('upload-zone').classList.remove('drag-over');
+}
+
+// ── DATA LOADING ──────────────────────────────────────────────────────────────
+function loadData(data) {
+  allData = data;
+  document.getElementById('upload-zone').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+
+  updateStats();
+  buildSectorFilter();
+  buildSectorChart();
+  applyFilters();
+}
+
+function updateStats() {
+  const entities = allData.length;
+  let emailsHigh = 0, emailsTotal = 0, phonesTotal = 0;
+  const sectors = new Set();
+
+  for (const rec of allData) {
+    sectors.add(rec.sector || 'Outros');
+    phonesTotal += (rec.phones || []).length;
+    const evs = rec.emails_validated || [];
+    emailsTotal += evs.length;
+    emailsHigh += evs.filter(e => e.quality === 'alto').length;
+  }
+
+  document.getElementById('stat-entities').textContent = entities.toLocaleString('pt-BR');
+  document.getElementById('stat-emails-high').textContent = emailsHigh.toLocaleString('pt-BR');
+  document.getElementById('stat-emails-total').textContent = emailsTotal.toLocaleString('pt-BR');
+  document.getElementById('stat-phones').textContent = phonesTotal.toLocaleString('pt-BR');
+  document.getElementById('stat-sectors').textContent = sectors.size;
+}
+
+function buildSectorFilter() {
+  const sectors = [...new Set(allData.map(r => r.sector || 'Outros'))].sort();
+  const sel = document.getElementById('filter-sector');
+  sel.innerHTML = '<option value="">Todos os setores</option>';
+  sectors.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s;
+    opt.textContent = s;
+    sel.appendChild(opt);
+  });
+}
+
+function buildSectorChart() {
+  const counts = {};
+  for (const rec of allData) {
+    const s = rec.sector || 'Outros';
+    counts[s] = (counts[s] || 0) + 1;
+  }
+  const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0, 10);
+  const max = sorted[0]?.[1] || 1;
+
+  const container = document.getElementById('sector-chart');
+  container.innerHTML = sorted.map(([sector, count]) => `
+    <div class="chart-row">
+      <div class="chart-label">${sector}</div>
+      <div class="chart-bar-track">
+        <div class="chart-bar-fill" style="width:${(count/max*100).toFixed(1)}%"></div>
+      </div>
+      <div class="chart-count">${count}</div>
+    </div>
+  `).join('');
+}
+
+// ── FILTERS ───────────────────────────────────────────────────────────────────
+function applyFilters() {
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const sector = document.getElementById('filter-sector').value;
+  const quality = document.getElementById('filter-quality').value;
+
+  filteredData = allData.filter(rec => {
+    // Search
+    if (search) {
+      const hay = [
+        rec.title, rec.url, rec.description, rec.sector,
+        ...(rec.emails_validated || []).map(e => e.email),
+        ...(rec.phones || []),
+        ...(rec.names || []),
+      ].join(' ').toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+
+    // Sector
+    if (sector && rec.sector !== sector) return false;
+
+    // Quality filter
+    if (quality === 'alto') {
+      const hasHigh = (rec.emails_validated || []).some(e => e.quality === 'alto');
+      if (!hasHigh) return false;
+    } else if (quality === 'medio') {
+      const hasMed = (rec.emails_validated || []).some(e => e.quality === 'médio');
+      if (!hasMed) return false;
+    } else if (quality === 'com-email') {
+      if (!(rec.emails_validated || []).length) return false;
+    } else if (quality === 'sem-email') {
+      if ((rec.emails_validated || []).length > 0) return false;
+    }
+
+    return true;
+  });
+
+  // Sort
+  filteredData.sort((a, b) => {
+    let va, vb;
+    if (sortField === 'title') { va = a.title || ''; vb = b.title || ''; }
+    else if (sortField === 'sector') { va = a.sector || ''; vb = b.sector || ''; }
+    else if (sortField === 'emails_count') {
+      va = (a.emails_validated || []).length;
+      vb = (b.emails_validated || []).length;
+    } else if (sortField === 'quality') {
+      const q = {alto:0,médio:1,baixo:2};
+      const bestQ = (r) => Math.min(...(r.emails_validated||[]).map(e => q[e.quality]??9), 9);
+      va = bestQ(a); vb = bestQ(b);
+    }
+    const cmp = typeof va === 'string' ? va.localeCompare(vb, 'pt-BR') : va - vb;
+    return sortAsc ? cmp : -cmp;
+  });
+
+  currentPage = 1;
+  renderTable();
+  renderPagination();
+
+  const count = filteredData.length;
+  document.getElementById('results-count').textContent =
+    `${count} resultado${count !== 1 ? 's' : ''} encontrado${count !== 1 ? 's' : ''}`;
+}
+
+function sortBy(field) {
+  if (sortField === field) sortAsc = !sortAsc;
+  else { sortField = field; sortAsc = true; }
+  applyFilters();
+}
+
+function resetFilters() {
+  document.getElementById('search-input').value = '';
+  document.getElementById('filter-sector').value = '';
+  document.getElementById('filter-quality').value = '';
+  document.getElementById('sort-by').value = 'title';
+  sortField = 'title';
+  sortAsc = true;
+  applyFilters();
+}
+
+// ── RENDER TABLE ──────────────────────────────────────────────────────────────
+function renderTable() {
+  const tbody = document.getElementById('results-tbody');
+  const empty = document.getElementById('empty-state');
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const page = filteredData.slice(start, start + PAGE_SIZE);
+
+  if (page.length === 0) {
+    tbody.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+
+  empty.classList.add('hidden');
+
+  tbody.innerHTML = page.map(rec => {
+    const evs = rec.emails_validated || [];
+    const phones = rec.phones || [];
+    const names = rec.names || [];
+    const secClass = getSectorClass(rec.sector);
+
+    const emailsHtml = evs.slice(0,4).map(ev => `
+      <div class="email-item">
+        <div class="quality-dot q-${ev.quality.replace('é','e')}"></div>
+        <span>${escHtml(ev.email)}</span>
+      </div>
+    `).join('') || '<span style="color:var(--slate-light);font-size:11px;font-family:Space Mono,monospace">—</span>';
+
+    const phonesHtml = phones.slice(0,2).map(p =>
+      `<div>${escHtml(p)}</div>`
+    ).join('') || '<span style="color:var(--slate-light)">—</span>';
+
+    const namesHtml = names.slice(0,2).map(n =>
+      `<div style="font-size:12px">${escHtml(n)}</div>`
+    ).join('') || '<span style="color:var(--slate-light)">—</span>';
+
+    return `
+      <tr>
+        <td class="title-cell" title="${escHtml(rec.title)}">${escHtml(rec.title || 'Sem título')}</td>
+        <td><span class="sector-badge ${secClass}">${escHtml(rec.sector || 'Outros')}</span></td>
+        <td class="url-cell"><a href="${escHtml(rec.url)}" target="_blank" rel="noopener">${escHtml(rec.url)}</a></td>
+        <td><div class="email-list">${emailsHtml}</div></td>
+        <td><div class="phone-list">${phonesHtml}</div></td>
+        <td><div>${namesHtml}</div></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderPagination() {
+  const total = Math.ceil(filteredData.length / PAGE_SIZE);
+  const pag = document.getElementById('pagination');
+
+  if (total <= 1) { pag.innerHTML = ''; return; }
+
+  let html = `
+    <button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>←</button>
+  `;
+
+  const range = [];
+  for (let i = Math.max(1, currentPage-2); i <= Math.min(total, currentPage+2); i++) range.push(i);
+
+  if (range[0] > 1) html += `<button class="page-btn" onclick="goPage(1)">1</button>${range[0]>2?'<span class="page-info">…</span>':''}`;
+  range.forEach(p => {
+    html += `<button class="page-btn ${p===currentPage?'active':''}" onclick="goPage(${p})">${p}</button>`;
+  });
+  if (range[range.length-1] < total) html += `${range[range.length-1]<total-1?'<span class="page-info">…</span>':''}<button class="page-btn" onclick="goPage(${total})">${total}</button>`;
+
+  html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===total?'disabled':''}>→</button>`;
+  html += `<span class="page-info">${(currentPage-1)*PAGE_SIZE+1}–${Math.min(currentPage*PAGE_SIZE,filteredData.length)} de ${filteredData.length}</span>`;
+
+  pag.innerHTML = html;
+}
+
+function goPage(p) {
+  const total = Math.ceil(filteredData.length / PAGE_SIZE);
+  currentPage = Math.max(1, Math.min(p, total));
+  renderTable();
+  renderPagination();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────────────────
+function exportFilteredCSV() {
+  if (!filteredData.length) { alert('Sem dados para exportar.'); return; }
+
+  const rows = [];
+  const header = ['Setor','Título','URL','E-mail','Qualidade','Genérico','Telefones','Contatos'];
+  rows.push(header.join(';'));
+
+  for (const rec of filteredData) {
+    const phones = (rec.phones || []).join(' | ');
+    const names = (rec.names || []).slice(0,3).join(' | ');
+    const evs = rec.emails_validated || [];
+
+    if (!evs.length) {
+      rows.push([
+        rec.sector, rec.title, rec.url, '', '', '', phones, names
+      ].map(v => `"${(v||'').replace(/"/g,'""')}"`).join(';'));
+    } else {
+      evs.forEach(ev => {
+        rows.push([
+          rec.sector, rec.title, rec.url,
+          ev.email, ev.quality, ev.generic ? 'sim' : 'não',
+          phones, names
+        ].map(v => `"${(v||'').replace(/"/g,'""')}"`).join(';'));
+      });
+    }
+  }
+
+  downloadFile(rows.join('\n'), 'rj_contatos_filtrado.csv', 'text/csv;charset=utf-8;');
+}
+
+function exportFilteredTXT() {
+  if (!filteredData.length) { alert('Sem dados para exportar.'); return; }
+
+  const lines = [
+    '='.repeat(70),
+    '  RELATÓRIO RJ PROSPECTOR — EXPORTAÇÃO FILTRADA',
+    `  ${new Date().toLocaleString('pt-BR')}`,
+    `  Total: ${filteredData.length} entidades`,
+    '='.repeat(70), '',
+  ];
+
+  for (const rec of filteredData) {
+    lines.push(`┌─ ${rec.title || 'Sem título'}`);
+    lines.push(`│  URL   : ${rec.url}`);
+    lines.push(`│  Setor : ${rec.sector}`);
+    (rec.emails_validated || []).slice(0,5).forEach(ev => {
+      lines.push(`│  Email : [${ev.quality}] ${ev.email}`);
+    });
+    (rec.phones || []).slice(0,3).forEach(p => lines.push(`│  Tel   : ${p}`));
+    (rec.names || []).slice(0,2).forEach(n => lines.push(`│  Nome  : ${n}`));
+    lines.push('└' + '─'.repeat(65));
+    lines.push('');
+  }
+
+  downloadFile(lines.join('\n'), 'rj_relatorio_filtrado.txt', 'text/plain;charset=utf-8;');
+}
+
+function downloadFile(content, filename, mimeType) {
+  const bom = mimeType.includes('csv') ? '\uFEFF' : '';
+  const blob = new Blob([bom + content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function escHtml(str) {
+  return (str||'').toString()
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+// ── DEMO DATA ─────────────────────────────────────────────────────────────────
+// Carrega dados demo se não houver arquivo
+window.addEventListener('load', () => {
+  const demoData = [
+    {
+      "url": "https://www.rio.rj.gov.br",
+      "title": "Prefeitura da Cidade do Rio de Janeiro",
+      "description": "Portal oficial da Prefeitura do Rio de Janeiro",
+      "sector": "Administração Pública Geral",
+      "emails_validated": [
+        {"email": "ouvidoria@rio.rj.gov.br", "quality": "médio", "generic": true},
+        {"email": "planejamento@rio.rj.gov.br", "quality": "alto", "generic": false}
+      ],
+      "phones": ["(21) 2976-1459", "(21) 1746"],
+      "names": ["Eduardo Paes"],
+      "pages_scraped": 5
+    },
+    {
+      "url": "https://www.rj.gov.br",
+      "title": "Governo do Estado do Rio de Janeiro",
+      "description": "Portal oficial do Governo Estadual do RJ",
+      "sector": "Administração Pública Geral",
+      "emails_validated": [
+        {"email": "comunicacao@governo.rj.gov.br", "quality": "alto", "generic": false}
+      ],
+      "phones": ["(21) 2334-4000"],
+      "names": ["Cláudio Castro"],
+      "pages_scraped": 4
+    },
+    {
+      "url": "https://www.saude.rj.gov.br",
+      "title": "Secretaria de Estado de Saúde do RJ",
+      "description": "Saúde pública estadual",
+      "sector": "Saúde",
+      "emails_validated": [
+        {"email": "gabinete.saude@saude.rj.gov.br", "quality": "alto", "generic": false},
+        {"email": "ouvidoria@saude.rj.gov.br", "quality": "médio", "generic": true}
+      ],
+      "phones": ["(21) 2333-6002"],
+      "names": ["Dr. Alexandre Chieppe"],
+      "pages_scraped": 5
+    },
+    {
+      "url": "https://www.educacao.rj.gov.br",
+      "title": "Secretaria de Estado de Educação do RJ — SEEDUC",
+      "description": "Educação pública estadual",
+      "sector": "Educação",
+      "emails_validated": [
+        {"email": "gabinete@educacao.rj.gov.br", "quality": "alto", "generic": false}
+      ],
+      "phones": ["(21) 2332-9600"],
+      "names": [],
+      "pages_scraped": 3
+    },
+    {
+      "url": "https://www.uerj.br",
+      "title": "Universidade do Estado do Rio de Janeiro — UERJ",
+      "description": "Universidade estadual pública",
+      "sector": "Educação",
+      "emails_validated": [
+        {"email": "reitoria@uerj.br", "quality": "médio", "generic": true},
+        {"email": "comunicacao@uerj.br", "quality": "alto", "generic": false}
+      ],
+      "phones": ["(21) 2334-0000"],
+      "names": ["Prof. Ricardo Lodi Ribeiro"],
+      "pages_scraped": 5
+    },
+    {
+      "url": "https://www.inea.rj.gov.br",
+      "title": "INEA — Instituto Estadual do Ambiente",
+      "description": "Órgão ambiental do Estado do RJ",
+      "sector": "Meio Ambiente",
+      "emails_validated": [
+        {"email": "presidencia@inea.rj.gov.br", "quality": "alto", "generic": false}
+      ],
+      "phones": ["(21) 2334-2000"],
+      "names": [],
+      "pages_scraped": 3
+    },
+    {
+      "url": "https://www.cedae.com.br",
+      "title": "CEDAE — Companhia Estadual de Águas e Esgotos",
+      "description": "Saneamento básico RJ",
+      "sector": "Infraestrutura & Obras",
+      "emails_validated": [
+        {"email": "imprensa@cedae.com.br", "quality": "alto", "generic": false},
+        {"email": "contato@cedae.com.br", "quality": "médio", "generic": true}
+      ],
+      "phones": ["(21) 2332-9600", "(21) 0800-282-1195"],
+      "names": [],
+      "pages_scraped": 4
+    },
+    {
+      "url": "https://www.detran.rj.gov.br",
+      "title": "DETRAN-RJ — Departamento de Trânsito do RJ",
+      "description": "Registro e habilitação veicular",
+      "sector": "Transporte",
+      "emails_validated": [
+        {"email": "ouvidoria@detran.rj.gov.br", "quality": "médio", "generic": true}
+      ],
+      "phones": ["(21) 3460-4040"],
+      "names": [],
+      "pages_scraped": 2
+    },
+  ];
+
+  document.getElementById('demo-banner').classList.remove('hidden');
+  loadData(demoData);
+});
+</script>
+</body>
+</html>

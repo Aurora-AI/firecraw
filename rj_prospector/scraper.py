@@ -49,8 +49,6 @@ class Scraper:
         
         payload = {
             "url": url,
-            "formats": ["markdown", "html"],  # markdown para texto limpo
-            "timeout": TIMEOUT_SECONDS,
         }
         
         try:
@@ -63,7 +61,12 @@ class Scraper:
             response.raise_for_status()
             
             data = response.json()
-            markdown = data.get("data", {}).get("markdown", "")
+            # Firecrawl pode retornar: data.data.markdown ou data.markdown
+            markdown = data.get("data", {}).get("markdown", "") or data.get("markdown", "") or ""
+            
+            # Se não houver markdown, tenta HTML
+            if not markdown:
+                markdown = data.get("data", {}).get("html", "") or data.get("html", "") or ""
             
             # Extrai dados
             result["text"] = markdown
