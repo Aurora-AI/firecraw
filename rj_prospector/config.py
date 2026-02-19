@@ -1,5 +1,15 @@
 # RJ Prospector - Configuração Centralizada
 
+# ===== LOAD ENVIRONMENT VARIABLES =====
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Carregar .env do diretório do script
+env_path = Path(__file__).parent / ".env"
+if env_path.exists():
+    load_dotenv(env_path)
+
 # ===== QUERIES DE BUSCA =====
 # 40 queries em PT-BR cobrindo Estado, Municipios, Autarquias, Estatais
 
@@ -102,19 +112,19 @@ GESTORES_PATTERNS = [
 
 # ===== CONFIGURAÇÕES DE SCRAPING =====
 # Usar Firecrawl Cloud API por padrão
-# Para usar localhost: export FIRECRAWL_API_BASE=http://localhost:3000/api
-import os
+# Para usar localhost: FIRECRAWL_API_BASE=http://localhost:3000 no .env
 FIRECRAWL_API_BASE = os.getenv("FIRECRAWL_API_BASE", "https://api.firecrawl.dev")
-FIRECRAWL_API_KEY = None  # Definido via env var FIRECRAWL_API_KEY ou --api-key CLI
+FIRECRAWL_API_KEY = os.getenv("FIRECRAWL_API_KEY")  # Definido via .env ou env var
 
-MAX_PAGES_PER_DOMAIN = 50  # Limitar URLs a mapear por domínio
-MAX_URLS_TO_SCRAPE = 20     # Limitar URLs a fazer scrape por site
-TIMEOUT_SECONDS = 30        # Timeout para requests
+MAX_PAGES_PER_DOMAIN = int(os.getenv("MAX_PAGES_PER_DOMAIN", "50"))
+MAX_URLS_TO_SCRAPE = int(os.getenv("MAX_URLS_TO_SCRAPE", "20"))
+TIMEOUT_SECONDS = int(os.getenv("TIMEOUT_SECONDS", "30"))
 RETRY_ATTEMPTS = 2          # Tentativas de retry
 
 # ===== LIMITES DE EXECUÇÃO =====
-MAX_ENTITIES_DEFAULT = None  # None = todos; ou 30, 100 etc para teste rápido
-BATCH_SIZE = 5              # Processar 5 entidades por vez
+_max_entities_env = os.getenv("MAX_ENTITIES", "").strip()
+MAX_ENTITIES_DEFAULT = int(_max_entities_env) if _max_entities_env else None
+BATCH_SIZE = int(os.getenv("BATCH_SIZE", "5"))
 
 # ===== PATHS DE SAÍDA =====
 OUTPUT_DIR = "output"
